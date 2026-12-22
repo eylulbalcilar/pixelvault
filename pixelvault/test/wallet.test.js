@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { discover, addressOf, connect } from '../src/wallet.js'
+import { discover, addressOf, connect, initWallet } from '../src/wallet.js'
 test('Wallet discovery does not request accounts and ignores duplicate announcements', async () => {
   const host = new EventTarget()
   const address = '0x' + '1'.repeat(40)
@@ -37,4 +37,30 @@ test('Empty accounts and rejected requests leave the wallet disconnected', async
       },
     }),
   )
+})
+test('The wallet control stays hidden until a provider is present', () => {
+  const host = new EventTarget()
+  const trigger = {}
+  let opened = false
+  globalThis.window = host
+  globalThis.document = { querySelector: () => trigger }
+  try {
+    initWallet(() => {
+      opened = true
+    }, new EventTarget())
+    assert.equal(trigger.hidden, true)
+    trigger.onclick()
+    assert.equal(opened, false)
+    host.ethereum = {
+      request() {
+        throw new Error('Unexpected account request')
+      },
+    }
+    host.dispatchEvent(new Event('ethereum#initialized'))
+    assert.equal(trigger.hidden, false)
+    assert.equal(opened, false)
+  } finally {
+    delete globalThis.window
+    delete globalThis.document
+  }
 })
