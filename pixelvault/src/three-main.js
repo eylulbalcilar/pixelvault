@@ -298,6 +298,15 @@ let x = 0,
   last = 0,
   progress = 0
 let scheduled = false
+let lost = false
+renderer.domElement.addEventListener('webglcontextlost', () => {
+  lost = true
+  document.body.classList.add('inside', 'static-view')
+  $('section').inert = false
+  $('section').removeAttribute('style')
+  scrollTo(0, 0)
+  $('#open').onclick = () => scrollTo(0, 0)
+})
 function schedule() {
   if (!scheduled) {
     scheduled = true
@@ -306,6 +315,7 @@ function schedule() {
 }
 function frame(now) {
   scheduled = false
+  if (lost) return
   const dt = Math.min(0.06, (now - last) / 1000)
   last = now
   const pos = scrollY / innerHeight,
@@ -313,7 +323,7 @@ function frame(now) {
   progress += (goal - progress) * (paused ? 1 : 1 - Math.exp(-11 * dt))
   const p = progress
   lockSound(p)
-  const inside = pos > 1.27
+  const inside = p > 0.61
   document.body.classList.toggle('inside', inside)
   $('main').inert = p > 0.26
   $('section').inert = !inside
