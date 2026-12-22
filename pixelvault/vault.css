@@ -964,13 +964,6 @@ a.secondary {
   gap: 12px;
   margin-top: 24px;
 }
-#choices input {
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  width: 100%;
-  font: 13px var(--mono);
-}
 #choices button {
   overflow-wrap: anywhere;
   max-width: 100%;
