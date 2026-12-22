@@ -1,28 +1,19 @@
-import express from 'express'
+import 'dotenv/config'
 import mongoose from 'mongoose'
-import cors from 'cors'
-import dotenv from 'dotenv'
-import nftRoutes from './src/routes/nft.routes.js'
-
-dotenv.config()
-
-const app = express()
-
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }))
-app.use(express.json())
-
-app.use('/api/nfts', nftRoutes)
-
-const PORT = process.env.PORT || 5000
-
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log('MongoDB connected ✅')
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT} 🚀`)
-    })
+import { createApp } from './src/app.js'
+mongoose.set('sanitizeFilter', true)
+try {
+  await mongoose.connect(process.env.MONGO_URI, {
+    maxPoolSize: 10,
+    serverSelectionTimeoutMS: 5000,
+    waitQueueTimeoutMS: 3000,
   })
-  .catch((err) => {
-    console.log('MongoDB error ❌', err)
-    process.exit(1)
-  })
+  const server = createApp().listen(Number(process.env.PORT || 5000))
+  server.requestTimeout = 15000
+  server.headersTimeout = 10000
+  server.keepAliveTimeout = 5000
+  server.maxRequestsPerSocket = 100
+} catch {
+  console.error('API startup failed. Check database and service configuration.')
+  process.exit(1)
+}

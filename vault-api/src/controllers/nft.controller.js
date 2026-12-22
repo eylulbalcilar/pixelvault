@@ -1,68 +1,98 @@
 import NFT from '../models/nft.model.js'
-
-export const getAllNFTs = async (req, res) => {
-  try {
-    const nfts = await NFT.find()
-    res.status(200).json(nfts)
-  } catch (error) {
-    res.status(500).json({ message: error.message })
-  }
-}
-
-const REQUIRED_FIELDS = ['name', 'creator', 'price', 'category', 'description', 'imageUrl']
-
-export const createNFT = async (req, res) => {
-  try {
-    const missing = REQUIRED_FIELDS.filter((field) => !req.body[field])
-    if (missing.length > 0) {
-      return res.status(400).json({ message: `Missing fields: ${missing.join(', ')}` })
-    }
-    const { name, creator, price, category, description, imageUrl } = req.body
-    const nft = new NFT({ name, creator, price, category, description, imageUrl })
-    const saved = await nft.save()
-    res.status(201).json(saved)
-  } catch (error) {
-    res.status(400).json({ message: error.message })
-  }
-}
-
-export const updateNFT = async (req, res) => {
-  try {
-    const { name, creator, price, category, description, imageUrl } = req.body
-    const updated = await NFT.findByIdAndUpdate(
-      req.params.id,
-      { name, creator, price, category, description, imageUrl },
-      { new: true, runValidators: true }
+const fields = [
+  'name',
+  'creator',
+  'category',
+  'description',
+  'imageUrl',
+  'price',
+]
+const projection = fields.join(' ') + ' createdAt updatedAt'
+function clean(body) {
+  if (
+    !body ||
+    Array.isArray(body) ||
+    Object.keys(body).length !== fields.length
+  )
+    return
+  const data = {}
+  for (const [key, max] of Object.entries({
+    name: 70,
+    creator: 55,
+    category: 20,
+    description: 2000,
+    imageUrl: 2048,
+  })) {
+    const s = body[key]
+    if (
+      typeof s !== 'string' ||
+      !s.trim() ||
+      s.length > max ||
+      /[<>\u0000-\u0008\u000b-\u001f]/.test(s)
     )
-    if (!updated) {
-      return res.status(404).json({ message: 'NFT not found' })
-    }
-    res.status(200).json(updated)
-  } catch (error) {
-    res.status(400).json({ message: error.message })
+      return
+    data[key] = s.trim()
   }
+  if (
+    !['Art', 'Gaming', 'Music', 'Photography', 'Other'].includes(data.category)
+  )
+    return
+  if (!Number.isFinite(body.price) || body.price < 0 || body.price > 1e8) return
+  const url = URL.parse(data.imageUrl)
+  if (
+    !url ||
+    url.protocol !== 'https:' ||
+    url.port ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash ||
+    !['alchemy.mypinata.cloud', 'nft2-cdn.alchemy.com', 'ipfs.io'].includes(
+      url.hostname,
+    )
+  )
+    return
+  return { ...data, price: body.price }
 }
-
-export const deleteNFT = async (req, res) => {
-  try {
-    const deleted = await NFT.findByIdAndDelete(req.params.id)
-    if (!deleted) {
-      return res.status(404).json({ message: 'NFT not found' })
-    }
-    res.status(200).json({ message: 'NFT deleted successfully' })
-  } catch (error) {
-    res.status(500).json({ message: error.message })
-  }
+export function validate(req, res, next) {
+  const data = clean(req.body)
+  if (!data) return res.status(400).json({ message: 'Invalid NFT fields' })
+  res.locals.data = data
+  next()
 }
-
-export const getNFTById = async (req, res) => {
-  try {
-    const nft = await NFT.findById(req.params.id)
-    if (!nft) {
-      return res.status(404).json({ message: 'NFT not found' })
-    }
-    res.status(200).json(nft)
-  } catch (error) {
-    res.status(500).json({ message: error.message })
-  }
+export async function getAllNFTs(req, res) {
+  const page = req.query.page ?? '1'
+  if (typeof page !== 'string' || !/^([1-9]\d{0,2})$/.test(page))
+    return res.sendStatus(400)
+  const items = await NFT.find({}, projection)
+    .sort({ _id: 1 })
+    .skip((Number(page) - 1) * 60)
+    .limit(60)
+    .maxTimeMS(2500)
+    .lean()
+  res.set('Cache-Control', 'public,max-age=15,s-maxage=60').json(items)
+}
+export async function createNFT(req, res) {
+  const doc = await NFT.create(res.locals.data)
+  res.status(201).json({ _id: doc._id })
+}
+export async function getNFTById(req, res) {
+  const doc = await NFT.findById(req.params.id, projection)
+    .maxTimeMS(2500)
+    .lean()
+  if (!doc) return res.sendStatus(404)
+  res.json(doc)
+}
+export async function updateNFT(req, res) {
+  const doc = await NFT.findByIdAndUpdate(
+    req.params.id,
+    { $set: res.locals.data },
+    { runValidators: true, new: true, maxTimeMS: 2500, projection },
+  )
+  if (!doc) return res.sendStatus(404)
+  res.json(doc)
+}
+export async function deleteNFT(req, res) {
+  const doc = await NFT.findByIdAndDelete(req.params.id, { maxTimeMS: 2500 })
+  res.sendStatus(doc ? 204 : 404)
 }
