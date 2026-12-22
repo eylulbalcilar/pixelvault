@@ -403,7 +403,7 @@ $('#end button').onclick = () =>
       setTimeout(() => URL.revokeObjectURL(a.href), 1000)
     }),
 )
-initWallet(show, panel)
+initWallet(show, panel, notice)
 draw()
 markets()
 setInterval(markets, 120000)

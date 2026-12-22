@@ -38,18 +38,26 @@ test('Empty accounts and rejected requests leave the wallet disconnected', async
     }),
   )
 })
-test('The wallet control stays hidden until a provider is present', () => {
+test('Wallet control stays visible before and after delayed discovery', () => {
   const host = new EventTarget()
-  const trigger = {}
+  const trigger = { hidden: true }
+  let status = ''
   let opened = false
   globalThis.window = host
   globalThis.document = { querySelector: () => trigger }
   try {
-    initWallet(() => {
-      opened = true
-    }, new EventTarget())
-    assert.equal(trigger.hidden, true)
+    initWallet(
+      () => {
+        opened = true
+      },
+      new EventTarget(),
+      (message) => {
+        status = message
+      },
+    )
+    assert.equal(trigger.hidden, false)
     trigger.onclick()
+    assert.match(status, /No wallet detected/)
     assert.equal(opened, false)
     host.ethereum = {
       request() {

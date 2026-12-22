@@ -36,15 +36,14 @@ export async function connect(provider) {
   if (!address) throw new Error('Empty account')
   return address
 }
-export function initWallet(show, panel) {
+export function initWallet(show, panel, notice) {
   const trigger = document.querySelector('#wallet')
   let address = '',
     provider = null,
     pending = false,
     attempt = 0
-  trigger.hidden = true
+  trigger.hidden = false
   const { wallets, scan } = discover(window, () => {
-    trigger.hidden = false
     if (panel.open && panel.querySelector('#choices') && !pending)
       queueMicrotask(render)
   })
@@ -52,7 +51,7 @@ export function initWallet(show, panel) {
     address = addressOf(accounts)
     trigger.textContent = address
       ? address.slice(0, 6) + '…' + address.slice(-4)
-      : 'Connect wallet'
+      : 'Connect Wallet'
     if (!address && provider) {
       provider.removeListener?.('accountsChanged', update)
       provider.removeListener?.('disconnect', disconnect)
@@ -76,7 +75,7 @@ export function initWallet(show, panel) {
     root.replaceChildren()
     const title = panel.querySelector('h3'),
       note = panel.querySelector('p')
-    title.textContent = address ? 'Connected wallet' : 'Connect wallet'
+    title.textContent = address ? 'Connected wallet' : 'Connect Wallet'
     if (address) {
       note.textContent = address
       button(root, 'Disconnect from PixelVault', disconnect)
@@ -124,7 +123,7 @@ export function initWallet(show, panel) {
   })
   trigger.onclick = () => {
     scan()
-    if (!wallets.size) return
+    if (!wallets.size) return notice('No wallet detected in this browser.')
     show(
       '<div class="sheet"><small>PIXELVAULT / ETHEREUM</small><h3></h3><p role="status"></p><div id="choices"></div></div>',
     )
