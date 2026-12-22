@@ -4,11 +4,10 @@
   --mono: 'JetBrains Mono', monospace;
 }
 #add,
-#wallet,
 .inside #open {
   display: none;
 }
-.inside #wallet,
+#wallet,
 .inside #add {
   display: block;
 }
@@ -532,10 +531,10 @@ textarea {
     font-size: 12px;
     padding: 10px;
   }
-  .inside #sound span {
+  #sound span {
     display: none;
   }
-  .inside #sound {
+  #sound {
     padding: 10px;
   }
   .meta {
@@ -665,7 +664,7 @@ textarea {
 #filters button {
   flex: none;
 }
-.inside #wallet,
+#wallet,
 .inside #add {
   white-space: nowrap;
 }
@@ -968,4 +967,22 @@ a.secondary {
   overflow-wrap: anywhere;
   max-width: 100%;
   font-size: 14px;
+}
+
+#wallet {
+  background: #0b0c10e6;
+  border-color: var(--lime);
+  color: var(--lime);
+}
+#wallet:hover, #wallet:focus-visible {
+  background: var(--lime);
+  color: #08090b;
+}
+@media (max-width: 560px) {
+  #open { display: none; }
+  #notice { width: max-content; max-width: 90vw; }
+}
+@media (max-width: 360px) {
+  #home { font-size: 0; gap: 0; }
+  #wallet, #add { padding-inline: 8px; }
 }
