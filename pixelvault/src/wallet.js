@@ -42,7 +42,9 @@ export function initWallet(show, panel) {
     provider = null,
     pending = false,
     attempt = 0
+  trigger.hidden = true
   const { wallets, scan } = discover(window, () => {
+    trigger.hidden = false
     if (panel.open && panel.querySelector('#choices') && !pending)
       queueMicrotask(render)
   })
@@ -86,44 +88,9 @@ export function initWallet(show, panel) {
       return
     }
     note.textContent =
-      message ||
-      (wallets.size
-        ? 'Choose a wallet to share your public address. This does not import NFTs or request a signature.'
-        : 'No wallet detected here. Open PixelVault in a browser with a wallet extension, then choose your wallet.')
+      message || 'Choose a wallet to share your public address.'
     for (const [p, name] of wallets)
-      button(root, name + ' ↗', () => request(p), 'primary')
-    if (!wallets.size) {
-      const url = location.origin + location.pathname + '#wallet'
-      const input = document.createElement('input')
-      input.readOnly = true
-      input.value = url
-      input.ariaLabel = 'PixelVault address'
-      input.onclick = () => input.select()
-      root.append(input)
-      button(
-        root,
-        'Copy site link',
-        async (e) => {
-          const b = e.currentTarget
-          try {
-            await navigator.clipboard.writeText(url)
-            b.textContent = 'Copied ✓'
-          } catch {
-            input.select()
-            b.textContent = 'Copy selected link manually'
-          }
-        },
-        'primary',
-      )
-      button(root, 'Check again', () => {
-        scan()
-        render(
-          wallets.size
-            ? ''
-            : 'Still no wallet detected. Enable the extension for this site and reload.',
-        )
-      })
-    }
+      button(root, name, () => request(p), 'primary')
   }
   async function request(p) {
     if (pending) return
@@ -157,15 +124,10 @@ export function initWallet(show, panel) {
   })
   trigger.onclick = () => {
     scan()
+    if (!wallets.size) return
     show(
       '<div class="sheet"><small>PIXELVAULT / ETHEREUM</small><h3></h3><p role="status"></p><div id="choices"></div></div>',
     )
     render()
-  }
-  if (location.hash === '#wallet') {
-    requestAnimationFrame(() => {
-      window.scrollTo(0, innerHeight * 1.54)
-      trigger.click()
-    })
   }
 }
