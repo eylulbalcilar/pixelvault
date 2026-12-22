@@ -1,13 +1,101 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pixelvault</title>
-  </head>
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>PixelVault — The collection</title>
+  <link rel="stylesheet" href="fonts.css" /><link
+    rel="stylesheet"
+    href="studio.css"
+  />
+  <link rel="stylesheet" href="vault.css" /><link
+    rel="icon"
+    href="/vault.svg"
+  />
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <div id="stage"></div>
+    <header>
+      <button id="home">
+        <svg width="35" height="32" viewBox="0 0 11 10" fill="currentColor">
+          <path
+            fill-rule="evenodd"
+            d="M0 0H11V6H9V8H7V10H4V8H2V6H0ZM2 2V5H4V7H7V5H9V2H7V4H4V2Z"
+          /></svg
+        >PixelVault
+      </button>
+      <nav>
+        <button id="sound" aria-label="Enable vault sounds">
+          <i></i><i></i><i></i><i></i><span>Sound off</span></button
+        ><button id="open">Collections ↘</button
+        ><button id="wallet">Connect wallet</button
+        ><button id="add">+ Add NFT</button>
+      </nav>
+    </header>
+    <main>
+      <div id="copy">
+        <small><b></b> NFT COLLECTION MANAGER</small>
+        <h1>Pixel<br />Vault</h1>
+        <button id="enter">Enter vault <span>↘</span></button>
+      </div>
+    </main>
+    <footer>
+      <button id="scroll"><span>↓</span> SCROLL TO UNLOCK</button>
+      <div id="bar"></div>
+      <small id="meter">00 / 100</small>
+    </footer>
+    <section inert>
+      <div class="spotlight">
+        <div id="backdrop"></div>
+        <div id="portrait"></div>
+        <div class="caption">
+          <small id="edition"></small>
+          <h2 id="title"></h2>
+          <div id="signature"></div>
+          <div class="buttons">
+            <button class="primary" id="inspect">View artwork &nbsp; ↗</button>
+            <div id="pin"></div>
+          </div>
+        </div>
+      </div>
+      <div id="tabs">
+        <button class="active">Collections</button><button>Assets</button
+        ><button>Insights</button><button>Activity</button
+        ><button>Export ↓</button>
+      </div>
+      <div class="tools">
+        <div id="filters"></div>
+        <div class="actions">
+          <label class="search"
+            ><input
+              type="search"
+              id="query"
+              placeholder="Search NFTs"
+              aria-label="Search NFTs"
+          /></label>
+          <button
+            id="saved"
+            title="Favorites"
+            aria-label="Favorites"
+            aria-pressed="false"
+          ></button>
+          <label class="sort"
+            ><select id="sort" aria-label="Sort NFTs">
+              <option value="">Curated</option>
+              <option value="high">Price ↓</option>
+              <option value="low">Price ↑</option>
+              <option value="name">Name A–Z</option>
+              <option value="new">Newest</option>
+            </select></label
+          >
+          <button id="layout" title="List view" aria-label="List view"></button>
+        </div>
+      </div>
+      <div id="grid"></div>
+      <div id="end"><small></small><button>Back to top ↑</button></div>
+      <div id="market"></div>
+    </section>
+    <dialog id="panel"></dialog>
+    <div role="status" id="notice"></div>
+    <script type="module" src="/src/entry.js"></script>
   </body>
 </html>
