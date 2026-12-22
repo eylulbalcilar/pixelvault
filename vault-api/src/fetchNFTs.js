@@ -66,7 +66,7 @@ const fetchAndSeedNFTs = async () => {
     await NFT.insertMany(allNFTs)
     console.log(`${allNFTs.length} NFTs seeded successfully `)
   } catch (err) {
-    console.error('Seeding failed:', err)
+    console.error('Seeding failed')
   } finally {
     await mongoose.connection.close()
   }
